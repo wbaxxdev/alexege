@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ЕГЭ-трекер: Игрок 1</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1d2a44;--mut:#6b7794;--bg:#f3f7fc;--card:#fff;--line:#dbe4f0;--ok:#16a870;--mid:#f2b01e;--m:#3b6cff;--r:#e8475f;--i:#12a37f;--e:#f2a20c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:Nunito,system-ui,sans-serif;color:var(--ink);background:var(--bg);background-image:linear-gradient(#e3ebf6 1px,transparent 1px),linear-gradient(90deg,#e3ebf6 1px,transparent 1px);background-size:24px 24px;padding-bottom:84px}
+main{max-width:720px;margin:0 auto;padding:12px 14px}
+header{position:sticky;top:0;z-index:5;background:rgba(243,247,252,.94);backdrop-filter:blur(6px);border-bottom:2px solid var(--ink);padding:8px 14px;padding-top:calc(8px + env(safe-area-inset-top,0px))}
+.hd{max-width:720px;margin:0 auto;display:flex;gap:8px;align-items:center}
+.av{border:2px solid var(--ink);background:#fff;border-radius:12px;padding:5px 10px;font:inherit;font-weight:700;cursor:pointer;color:var(--ink)}
+.av.on{background:var(--ink);color:#fff}
+.chip{margin-left:auto;font-weight:900;background:#fff3d6;border:2px solid var(--ink);border-radius:12px;padding:5px 10px}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:16px;padding:14px;margin:12px 0;box-shadow:3px 3px 0 var(--ink)}
+h2{margin:0 0 8px;font-size:18px}h3{margin:0 0 6px;font-size:15px}
+.mut{color:var(--mut);font-size:13px}
+.bar{height:12px;border-radius:8px;background:#e6edf7;overflow:hidden;border:1.5px solid var(--ink)}
+.bar>i{display:block;height:100%;background:var(--c,var(--ok));transition:width .4s}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.subj{margin:10px 0}.subj b{font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:8px}
+.t{border:2px solid var(--ink);border-radius:12px;background:#fff;padding:8px 0;font:inherit;font-weight:900;font-size:16px;cursor:pointer;color:var(--ink);position:relative}
+.t small{display:block;font-size:10px;font-weight:700;color:var(--mut);min-height:12px}
+.t.s1{background:#fff0bf}.t.s2{background:#bff0d8}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.pill{border:2px solid var(--ink);background:#fff;border-radius:20px;padding:6px 12px;font:inherit;font-weight:700;cursor:pointer;color:var(--ink)}
+.pill.on{background:var(--c);color:#fff}
+.btn{border:2px solid var(--ink);background:var(--ink);color:#fff;border-radius:12px;padding:10px 14px;font:inherit;font-weight:800;cursor:pointer}
+.btn.g{background:#fff;color:var(--ink)}.btn.ok{background:var(--ok)}.btn.no{background:var(--r)}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:2px solid var(--ink);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px);z-index:6}
+nav button{flex:1;max-width:180px;border:0;background:none;padding:10px 0 8px;font:inherit;font-weight:800;font-size:12px;color:var(--mut);cursor:pointer}
+nav button b{display:block;font-size:20px}nav button.on{color:var(--ink);background:#e9f0ff}
+.ov{position:fixed;inset:0;background:rgba(20,30,60,.5);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#fff;border:2px solid var(--ink);border-radius:20px 20px 0 0;width:100%;max-width:520px;padding:18px;padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+input,select,textarea{font:inherit;border:2px solid var(--ink);border-radius:10px;padding:8px;width:100%;background:#fff;color:var(--ink)}
+label{display:block;font-weight:700;font-size:13px;margin:10px 0 4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bd{display:inline-flex;flex-direction:column;align-items:center;width:64px;margin:4px;font-size:11px;font-weight:700;text-align:center}
+.bd span{font-size:28px}.bd.off{filter:grayscale(1);opacity:.35}
+.q{font-weight:700;font-style:italic}
+.burst{position:fixed;font-size:28px;pointer-events:none;z-index:50;animation:fly 1.4s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(360deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.burst{display:none}.bar>i{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="hd" id="hd"></div></header>
+<main id="main"></main>
+<nav id="nav"></nav>
+<div id="ov"></div>
+<script>
+var SUBJ={
+ math:{n:'Профильная математика',ic:'📐',c:'#3b6cff',cnt:function(){return S.year==2026?19:20},max:function(){return S.year==2026?32:33}},
+ rus:{n:'Русский язык',ic:'📖',c:'#e8475f',cnt:function(){return 27},max:function(){return 54}},
+ inf:{n:'Информатика',ic:'💻',c:'#12a37f',cnt:function(){return 27},max:function(){return 29}},
+ eng:{n:'Английский',ic:'🇬🇧',c:'#f2a20c',cnt:function(){return 42},max:function(){return 82}}
+};
+var TITLES=['Тревожный первокурсник','Решала','Задачник','Тренер по баллам','Мастер вариантов','Гроза КИМов','Легенда на 100'];
+var QUOTES=['Каждое решённое задание — это +1 к баллу. Просто +1.','Лучше 10 задач каждый день, чем 100 в ночь перед пробником.','Серия горит. Не дай ей погаснуть 🔥','Ошибка в тренировке — бесплатная. На экзамене она стоит балла.','Не нужно хотеть заниматься. Нужно открыть трекер и сделать одну задачу.','Через полгода ты скажешь себе спасибо за сегодняшние 10 заданий.','Соперник не спит. Ну, он в курсе, что ты тоже. 😉','Первое задание дня самое трудное. Дальше — разгон.','Пробник — это не оценка тебя, а карта дыр. Заделывай.'];
+var CFG={"id": "p1", "name": "Игрок 1", "em": "🦊", "subj": {"math": 1, "rus": 1, "inf": 1, "eng": 1}};var KEY='egeTracker.'+CFG.id;
+var S=load(),tab='home',cs='math',pt=null;
+function mk(id,name,em,subj){return{id:id,name:name,em:em,subj:subj,t:{},log:{},mocks:[],goal:10,upd:Date.now(),sy:0}}
+function load(){try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&s.profiles)return s}catch(e){}
+ return{url:'',partner:'',po:null,year:2027,exam:'2027-06-01',cur:0,profiles:[mk(CFG.id,CFG.name,CFG.em,CFG.subj)]}}
+function P(){return S.profiles[S.cur]}
+function dk(d){d=d||new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function save(touch){if(touch!==false)P().upd=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(touch!==false&&S.url){clearTimeout(pt);pt=setTimeout(function(){sync(true)},4000)}}
+function tk(p,s,i){var k=s+':'+i;return p.t[k]||(p.t[k]={s:0,n:0,c:0})}
+function subs(p){return Object.keys(SUBJ).filter(function(k){return p.subj[k]})}
+function totals(p){var n=0,c=0,m=0;for(var k in p.t){n+=p.t[k].n;c+=p.t[k].c;if(p.t[k].s==2)m++}return{n:n,c:c,m:m}}
+function xp(p){var t=totals(p);return t.c*3+(t.n-t.c)+t.m*10+p.mocks.length*20}
+function lvl(x){return Math.floor(Math.sqrt(x/15))+1}
+function streak(p){var d=new Date(),c=0;if(!(p.log[dk(d)]||{}).n)d.setDate(d.getDate()-1);while((p.log[dk(d)]||{}).n){c++;d.setDate(d.getDate()-1)}return c}
+function best(p){var ks=Object.keys(p.log).filter(function(k){return p.log[k].n}).sort(),b=0,c=0,pr=null;ks.forEach(function(k){var d=new Date(k+'T12:00');c=pr&&Math.round((d-pr)/864e5)==1?c+1:1;pr=d;if(c>b)b=c});return b}
+function prog(p,s){var cn=SUBJ[s].cnt(),v=0;for(var i=1;i<=cn;i++){var t=p.t[s+':'+i];if(t)v+=t.s==2?1:t.s==1?.4:0}return v/cn}
+function lab(s,i){return s=='eng'&&i>38?'У'+(i-38):i}
+function today(p){return(p.log[dk()]||{}).n||0}
+function week(p){var n=0,d=new Date();for(var i=0;i<7;i++){n+=(p.log[dk(d)]||{}).n||0;d.setDate(d.getDate()-1)}return n}
+function badges(p){var t=totals(p),b=best(p),ss=subs(p);return[
+ ['🌱','Первое задание',t.n>=1],['🔥','3 дня подряд',b>=3],['⚡','7 дней подряд',b>=7],['🏔️','30 дней подряд',b>=30],
+ ['💯','100 решено',t.n>=100],['🚀','500 решено',t.n>=500],['🎯','80% точность',t.n>=30&&t.c/t.n>=.8],
+ ['📝','Первый пробник',p.mocks.length>0],['🧠','10 освоено',t.m>=10],['🌈','Все предметы',ss.every(function(s){return Object.keys(p.t).some(function(k){return k.indexOf(s+':')==0&&p.t[k].n>0})})]]}
+function days(){var d=Math.ceil((new Date(S.exam+'T09:00')-new Date())/864e5);return d}
+function burst(){for(var i=0;i<22;i++){var e=document.createElement('div');e.className='burst';e.textContent=['🎉','⭐','🔥','✨','🏆'][i%5];e.style.left='50%';e.style.top='55%';e.style.setProperty('--x',(Math.random()*500-250)+'px');e.style.setProperty('--y',(-Math.random()*400-60)+'px');document.body.appendChild(e);setTimeout(function(x){x.remove()}.bind(null,e),1500)}}
+
+function render(){
+ var p=P();
+ document.getElementById('hd').innerHTML=S.profiles.map(function(q,i){return'<button class="av'+(i==S.cur?' on':'')+'" data-a="who" data-i="'+i+'">'+q.em+' '+esc(q.name)+'</button>'}).join('')+'<span class="chip">🔥 '+streak(p)+'</span>';
+ var nv=[['home','🏠','Сегодня'],['tasks','✅','Задания'],['mock','📝','Пробники'],['me','⚙️','Профиль']];
+ document.getElementById('nav').innerHTML=nv.map(function(x){return'<button class="'+(tab==x[0]?'on':'')+'" data-a="tab" data-i="'+x[0]+'"><b>'+x[1]+'</b>'+x[2]+'</button>'}).join('');
+ document.getElementById('main').innerHTML=({home:vHome,tasks:vTasks,mock:vMock,me:vMe})[tab](p);
+}
+function vHome(p){
+ var x=xp(p),L=lvl(x),lo=15*(L-1)*(L-1),hi=15*L*L,n=today(p),g=p.goal,h='';
+ var dd=days();
+ h+='<div class="card"><div class="row"><h2>Привет, '+esc(p.name)+'! '+p.em+'</h2><span class="mut">'+(dd>0?'до экзамена '+dd+' дн.':'экзамен уже скоро')+'</span></div>';
+ h+='<h3>Цель дня: '+n+' / '+g+(n>=g?' ✅ выполнено!':'')+'</h3><div class="bar"><i style="width:'+Math.min(100,n/g*100)+'%;--c:#ff7a3d"></i></div>';
+ h+='<p class="mut" style="margin:8px 0 0">'+(n>=g?'Цель закрыта. Любая лишняя задача — бонус к XP.':n>0?'Осталось '+(g-n)+'. Это минут 20, не больше.':'Начни с одной задачи — дальше пойдёт.')+'</p></div>';
+ h+='<div class="card"><div class="row"><h2>Уровень '+L+'</h2><span class="mut">'+TITLES[Math.min(6,Math.floor((L-1)/3))]+'</span></div><div class="bar"><i style="width:'+((x-lo)/(hi-lo)*100)+'%;--c:#7a5cff"></i></div><p class="mut" style="margin:6px 0 0">'+x+' XP · до следующего уровня '+(hi-x)+'. Верный ответ даёт 3 XP, ошибка — 1 (на ошибках тоже учатся), освоенное задание — +10.</p></div>';
+ h+='<div class="card"><h2>Прогресс по предметам</h2>';
+ subs(p).forEach(function(s){var v=prog(p,s);h+='<div class="subj"><div class="row"><b>'+SUBJ[s].ic+' '+SUBJ[s].n+'</b><span>'+Math.round(v*100)+'%</span></div><div class="bar"><i style="width:'+v*100+'%;--c:'+SUBJ[s].c+'"></i></div></div>'});
+ h+='</div>';
+ if(S.po){var o=S.po;h+='<div class="card"><h2>Дуэль 🥊</h2><div class="two"><div><b>'+p.em+' '+esc(p.name)+'</b><br>сегодня '+today(p)+' · неделя '+week(p)+'<br>серия '+streak(p)+'</div><div><b>'+o.em+' '+esc(o.name)+'</b><br>сегодня '+today(o)+' · неделя '+week(o)+'<br>серия '+streak(o)+'</div></div><p class="mut" style="margin:8px 0 0">'+(week(p)>week(o)?'Ты впереди за неделю. Удержи отрыв!':week(p)<week(o)?'Соперник впереди за неделю. Догоняй!':'Ничья за неделю. Кто решит больше сегодня?')+'</p></div>'}
+ h+='<div class="card"><h2>Награды</h2>'+badges(p).map(function(b){return'<div class="bd'+(b[2]?'':' off')+'"><span>'+b[0]+'</span>'+b[1]+'</div>'}).join('')+'</div>';
+ h+='<div class="card q">«'+QUOTES[new Date().getDate()%QUOTES.length]+'»</div>';
+ return h}
+function vTasks(p){
+ var ss=subs(p);if(ss.indexOf(cs)<0)cs=ss[0];var s=cs,h='<div class="chips">'+ss.map(function(k){return'<button class="pill'+(k==s?' on':'')+'" style="--c:'+SUBJ[k].c+'" data-a="subj" data-i="'+k+'">'+SUBJ[k].ic+' '+SUBJ[k].n+'</button>'}).join('')+'</div>';
+ h+='<div class="card"><p class="mut" style="margin-top:0">⬜ не начато · 🟨 учу · 🟩 освоено. Нажми на номер, чтобы отметить решённые задачи. Структура '+(S.year)+': '+SUBJ[s].cnt()+' зад., макс. '+SUBJ[s].max()+' перв. баллов'+(s=='eng'?' (письм. 1–38, устн. У1–У4)':'')+'.</p><div class="grid">';
+ for(var i=1;i<=SUBJ[s].cnt();i++){var t=p.t[s+':'+i]||{s:0,n:0,c:0};h+='<button class="t s'+t.s+'" data-a="task" data-i="'+i+'">'+lab(s,i)+'<small>'+(t.n?Math.round(t.c/t.n*100)+'% · '+t.n:'')+'</small></button>'}
+ return h+'</div></div>'}
+function spark(a,c){if(a.length<2)return'';var w=200,h=40,pts=a.map(function(v,i){return(i/(a.length-1)*w)+','+(h-v*h)}).join(' ');return'<svg viewBox="0 0 '+w+' '+h+'" width="100%" height="44" preserveAspectRatio="none"><polyline fill="none" stroke="'+c+'" stroke-width="3" points="'+pts+'"/></svg>'}
+function vMock(p){
+ var ss=subs(p),h='<div class="card"><h2>Записать пробник</h2><div class="two"><div><label>Предмет</label><select id="ms">'+ss.map(function(k){return'<option value="'+k+'">'+SUBJ[k].n+'</option>'}).join('')+'</select></div><div><label>Первичных баллов</label><input id="mv" type="number" min="0" inputmode="numeric"></div></div><br><button class="btn" data-a="addmock">Сохранить (+20 XP)</button></div>';
+ ss.forEach(function(s){var a=p.mocks.filter(function(m){return m.s==s});if(!a.length)return;h+='<div class="card"><h3>'+SUBJ[s].ic+' '+SUBJ[s].n+'</h3>'+spark(a.map(function(m){return m.v/SUBJ[s].max()}),SUBJ[s].c)+'<p class="mut" style="margin:4px 0 0">'+a.slice(-6).map(function(m){return m.d.slice(5)+': <b>'+m.v+'</b>/'+SUBJ[s].max()}).join(' · ')+'</p></div>'});
+ return h}
+function vMe(p){
+ var h='<div class="card"><h2>Мой профиль</h2><div class="two"><div><label>Имя</label><input id="pn" value="'+esc(p.name)+'"></div><div><label>Аватар</label><input id="pe" value="'+esc(p.em)+'" maxlength="4"></div></div><label>Предметы</label><div class="chips">'+Object.keys(SUBJ).map(function(k){return'<button class="pill'+(p.subj[k]?' on':'')+'" style="--c:'+SUBJ[k].c+'" data-a="tg" data-i="'+k+'">'+SUBJ[k].ic+' '+SUBJ[k].n+'</button>'}).join('')+'</div><label>Цель на день (задач)</label><input id="pg" type="number" min="1" value="'+p.goal+'"><br><br><button class="btn" data-a="saveme">Сохранить профиль</button></div>';
+ h+='<div class="card"><h2>Экзамен</h2><div class="two"><div><label>Год КИМ</label><select id="yr"><option value="2027"'+(S.year==2027?' selected':'')+'>2027 (мат. 20 зад.)</option><option value="2026"'+(S.year==2026?' selected':'')+'>2026 (мат. 19 зад.)</option></select></div><div><label>Дата экзамена</label><input id="ex" type="date" value="'+S.exam+'"></div></div><p class="mut">Дату поставь по официальному расписанию. Структура заданий: Рособрнадзор/ФИПИ.</p><button class="btn g" data-a="saveex">Применить</button></div>';
+ h+='<div class="card"><h2>Google Таблица</h2><p class="mut" style="margin-top:0">1) Создай Google Таблицу → Расширения → Apps Script, вставь код ниже. 2) Развернуть → Новое развёртывание → Веб-приложение, доступ «Все». 3) Вставь ссылку (/exec) сюда. Прогресс будет в листах «Data» и «Прогресс», а на другом твоём устройстве подтянется кнопкой синхронизации. Таблица одна на двоих: ссылка у вас одна и та же, данные каждого пишутся отдельно. Дуэль подтянется, когда партнёр тоже синхронизируется.</p><label>Ссылка веб-приложения</label><input id="url" value="'+esc(S.url)+'" placeholder="https://script.google.com/macros/s/.../exec"><div class="chips"><button class="btn" data-a="sync">🔄 Синхронизировать</button><button class="btn g" data-a="code">📋 Скопировать код скрипта</button></div><p class="mut" id="st"></p></div>';
+ h+='<div class="card"><button class="btn no" data-a="reset">Сбросить прогресс этого профиля</button></div>';
+ return h}
+
+var GS="function doGet(e){var s=sh('Data'),v=s.getDataRange().getValues(),o=[];for(var i=1;i<v.length;i++)o.push({id:v[i][0],upd:v[i][2],json:v[i][3]});return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON)}\nfunction doPost(e){var lk=LockService.getScriptLock();lk.waitLock(20000);var d=JSON.parse(e.postData.contents),p=d.profile,s=sh('Data'),v=s.getDataRange().getValues(),r=-1;for(var i=1;i<v.length;i++)if(v[i][0]==p.id)r=i+1;var row=[p.id,p.name,p.upd,JSON.stringify(p)];if(r>0)s.getRange(r,1,1,4).setValues([row]);else s.appendRow(row);var g=sh('Прогресс'),gv=g.getDataRange().getValues();for(var j=gv.length-1;j>0;j--)if(gv[j][6]==p.id)g.deleteRow(j+1);if(d.rows.length)g.getRange(g.getLastRow()+1,1,d.rows.length,7).setValues(d.rows);SpreadsheetApp.flush();lk.releaseLock();return ContentService.createTextOutput('ok')}\nfunction sh(n){var ss=SpreadsheetApp.getActiveSpreadsheet(),s=ss.getSheetByName(n);if(!s){s=ss.insertSheet(n);s.appendRow(n=='Data'?['id','name','upd','json']:['Профиль','Предмет','Задание','Статус','Решено','Верно','id'])}return s}";
+function st(m){var e=document.getElementById('st');if(e)e.textContent=m}
+function rows(p){var r=[],sn=['не начато','учу','освоено'];subs(p).forEach(function(s){for(var i=1;i<=SUBJ[s].cnt();i++){var t=p.t[s+':'+i];if(t&&(t.s||t.n))r.push([p.name,SUBJ[s].n,lab(s,i),sn[t.s],t.n,t.c,p.id])}});return r}
+async function sync(quiet){
+ if(!S.url){st('Сначала вставь ссылку.');return}
+ try{st('Синхронизирую…');
+  for(var i=0;i<S.profiles.length;i++){var p=S.profiles[i];if(!p.sy||p.sy<p.upd){p.sy=p.upd;await fetch(S.url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({profile:p,rows:rows(p)})})}}
+  await new Promise(function(r){setTimeout(r,1500)});
+  var a=await(await fetch(S.url+'?t='+Date.now())).json();
+  a.forEach(function(x){try{var q=JSON.parse(x.json),j=S.profiles.findIndex(function(z){return z.id==q.id});if(j>=0&&q.upd>S.profiles[j].upd){q.sy=q.upd;S.profiles[j]=q}}catch(e){}});
+  a.forEach(function(x){try{var q3=JSON.parse(x.json);if(q3.id!=S.profiles[0].id)S.po={name:q3.name,em:q3.em,log:q3.log}}catch(e){}});save(false);st('Готово: '+new Date().toLocaleTimeString().slice(0,5));if(!quiet||tab!='me')render()
+ }catch(e){st('Не вышло. Проверь ссылку и доступ «Все».')}}
+
+function sheet(html){document.getElementById('ov').innerHTML='<div class="ov" data-a="close"><div class="sheet" data-a="keep">'+html+'</div></div>'}
+function openTask(i){var p=P(),t=tk(p,cs,i);sheet('<div class="row"><h2>'+SUBJ[cs].ic+' Задание '+lab(cs,i)+'</h2><button class="pill" data-a="close">✕</button></div><div class="chips"><button class="pill'+(t.s==0?' on':'')+'" style="--c:#8a94ab" data-a="st" data-i="0" data-j="'+i+'">⬜ Не начато</button><button class="pill'+(t.s==1?' on':'')+'" style="--c:#d99a00" data-a="st" data-i="1" data-j="'+i+'">🟨 Учу</button><button class="pill'+(t.s==2?' on':'')+'" style="--c:#16a870" data-a="st" data-i="2" data-j="'+i+'">🟩 Освоено</button></div><p>Решено: <b>'+t.n+'</b> · верно: <b>'+t.c+'</b>'+(t.n?' ('+Math.round(t.c/t.n*100)+'%)':'')+'</p><div class="two"><button class="btn ok" data-a="at" data-i="1" data-j="'+i+'">✓ Решил верно</button><button class="btn no" data-a="at" data-i="0" data-j="'+i+'">✗ Ошибся</button></div><div class="chips"><button class="pill" data-a="un" data-i="1" data-j="'+i+'">−1 верно</button><button class="pill" data-a="un" data-i="0" data-j="'+i+'">−1 ошибка</button></div>')}
+function toast(){}
+document.addEventListener('click',function(e){
+ var el=e.target.closest('[data-a]');if(!el)return;var a=el.dataset.a,i=el.dataset.i,j=el.dataset.j,p=P();
+ if(a=='keep')return;
+ if(a=='close'){if(e.target.closest('[data-a=keep]')&&el.dataset.a=='close'&&!el.classList.contains('pill'))return;document.getElementById('ov').innerHTML='';render();return}
+ if(a=='who'){S.cur=+i;save(false);render()}
+ else if(a=='tab'){tab=i;render();scrollTo(0,0)}
+ else if(a=='subj'){cs=i;render()}
+ else if(a=='task')openTask(+i);
+ else if(a=='st'){tk(p,cs,+j).s=+i;save();openTask(+j)}
+ else if(a=='at'){var t=tk(p,cs,+j),k=dk(),b=today(p);t.n++;if(+i)t.c++;if(!t.s)t.s=1;var l=p.log[k]||(p.log[k]={n:0,c:0});l.n++;if(+i)l.c++;save();openTask(+j);if(b<p.goal&&l.n>=p.goal)burst()}
+ else if(a=='un'){var t=tk(p,cs,+j);if(+i&&t.c>0){t.c--;t.n--}else if(!+i&&t.n>t.c)t.n--;var l=p.log[dk()];if(l&&l.n>0){l.n--;if(+i&&l.c>0)l.c--}save();openTask(+j)}
+ else if(a=='addmock'){var v=parseInt(document.getElementById('mv').value),s=document.getElementById('ms').value;if(isNaN(v)||v<0||v>SUBJ[s].max()){alert('Введи баллы от 0 до '+SUBJ[s].max());return}p.mocks.push({s:s,v:v,d:dk()});save();burst();render()}
+ else if(a=='tg'){var ks=subs(p);if(p.subj[i]&&ks.length==1)return;p.subj[i]=p.subj[i]?0:1;save();render()}
+ else if(a=='saveme'){p.name=document.getElementById('pn').value.trim()||p.name;p.em=document.getElementById('pe').value.trim()||p.em;p.goal=Math.max(1,parseInt(document.getElementById('pg').value)||10);save();render()}
+ else if(a=='saveex'){S.year=+document.getElementById('yr').value;S.exam=document.getElementById('ex').value||S.exam;save(false);render()}
+ else if(a=='sync'){S.url=document.getElementById('url').value.trim();S.profiles.forEach(function(q){q.sy=0});save(false);sync(false)}
+ else if(a=='code'){S.url=document.getElementById('url').value.trim();var done=function(){st('Код скопирован. Вставь его в Apps Script.')};if(navigator.clipboard)navigator.clipboard.writeText(GS).then(done,function(){prompt('Скопируй код:',GS)});else prompt('Скопируй код:',GS)}
+ else if(a=='reset'){if(confirm('Точно удалить весь прогресс профиля '+p.name+'?')){p.t={};p.log={};p.mocks=[];save();render()}}
+});
+render();
+if(S.url)sync(true);
+</script>
+</body>
+</html>
